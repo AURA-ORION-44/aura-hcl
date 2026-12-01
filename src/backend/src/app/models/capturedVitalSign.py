@@ -19,7 +19,7 @@ from app.models.common import ID
 from sqlalchemy import ForeignKey, String, JSON, Numeric, Boolean
 from sqlalchemy.orm import Mapped, mapped_column
 
-class Appointment(Base):
+class CapturedVitalSign(Base):
   __tablename__ = "captured_vital_sign"
 
   id: Mapped[int] = mapped_column(ID, primary_key=True, autoincrement=True)
