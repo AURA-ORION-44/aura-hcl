@@ -1,12 +1,12 @@
 <template>
   <Line
-    id="my-chart-id"
+    id="ecg-chart"
     :options="chartOptions"
     :data="chartData"
   />
 </template>
 
-<script>
+<script setup>
 import { Line } from 'vue-chartjs'
 import {
   Chart as ChartJS, Title, Tooltip, Legend, LineElement, CategoryScale, LinearScale, Filler, PointElement
@@ -21,20 +21,31 @@ ChartJS.register(CategoryScale,
  Legend,
  Filler)
 
-export default {
-  name: 'ECGChart',
-  components: { Line },
+const props = defineProps({
+  ecgData: Object
+})
 
-  data() {
-    return {
-      chartData: {
-        labels: [ 'Matin', 'Midi', 'Soir' ],
-        datasets: [ { data: [40, 20, 12] } ]
-      },
-      chartOptions: {
-        responsive: true
-      }
-    }
+console.log("ecgdata : ")
+console.log(props.ecgData)
+
+const chartData = {
+  labels: props.ecgData.date,
+  datasets: [{
+    data: props.ecgData.data
+  }]
+}
+
+const chartOptions = {
+  responsive: true,
+  pointRadius: 0,
+  plugins: {
+    legend: {
+      display: false,
+    },
+    title: {
+      text: 'Electrocardiogramme',
+    },
   }
 }
+
 </script>

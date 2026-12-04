@@ -2,15 +2,11 @@
 // ECG (courbe D2)
 // SpO2
 // pression artérielle (invasive ou non invasive): courbe quand invasive
- // ETCO2 si le patient est intubé
+// ETCO2 si le patient est intubé
 <script setup>
-import { ref } from 'vue'
-
-// component logic
-// declare some reactive state here.
-
 import ECGChart from '@/components/ECGChart.vue';
-import BarChart from '@/components/BarChart.vue';
+
+const ecgData = { date: [5, 7, 9, 11, 13, 15, 17], data: [5, 7, 3, 11, 9, 15, 5] };
 
 </script>
 
@@ -26,14 +22,27 @@ import BarChart from '@/components/BarChart.vue';
     </div>
   </header>
 
-<!--<BarChart/>-->
-<p>Diagramme d'ECG:</p>
-<ECGChart/>
-<p>SPO2 : 90%</p>
-
-
+  <div class="page-content">
+    <div>
+      <p class="vital-sign-label">Diagramme d'ECG:</p>
+      <ECGChart class="vital-sign-value" :ecgData="ecgData"/>
+    </div>
+    <div>
+      <p class="vital-sign-label"> SPO2 : </p>
+      <p class="vital-sign-value"> 90% </p>
+    </div>
+  </div>
 </template>
 
 <style scoped>
-
+.vital-sign-label {
+  height: 36px;
+  padding: 0 12px;
+  font-weight: 500;
+}
+.vital-sign-value {
+  height: 30px;
+  padding: 0 12px;
+  font-weight: 500;
+}
 </style>
