@@ -1,0 +1,29 @@
+ <!--  vue d'affichage du détail ds clients. Doit etre affichée en cliquant sur un bouton -->
+<script setup>
+import { ref } from 'vue'
+
+// component logic
+// declare some reactive state here.
+
+import ECGChart from '@/components/ECGChart.vue';
+import BarChart from '@/components/BarChart.vue';
+
+</script>
+
+<template>
+  <header class="page-header">
+    <div class="heading">
+      <h2 class="service-name">Service de réanimation</h2>
+    </div>
+    <div class="title-row">
+      <div>
+        <h1 class="page-title"> Détail Patient!!!!!!!!!!!!!</h1>
+      </div>
+    </div>
+  </header>
+
+</template>
+
+<style scoped>
+
+</style>
