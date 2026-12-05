@@ -1,3 +1,5 @@
+from app import state
+
 from datetime import datetime
 
 from app.errors import Conflict, NotFound
@@ -8,6 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.dao.vital_signs import VitalSignsDAO
 from app.models.vitalSigns import VitalSigns
+from app.services.monitored_vital_sign import MonitoredVitalSign
 
 from app.dao.captured_vital_sign import CapturedVitalSignDAO
 from app.models.capturedVitalSign import CapturedVitalSign
@@ -33,3 +36,15 @@ class VitalSignsManagementService:
 
     def list_captured_vital_sign(self, encounter_id: int) -> list[CapturedVitalSign]:
         return self.captured_vital_sign.list_all(encounter_id, limit)
+
+    def create_monitored_vital_sign(self, encounter_id) -> bool:
+        m = MonitoredVitalSign(encounter_id)
+        state.monitored_vital_sign_list.append(m)
+        return True
+
+    def delete_monitored_vital_sign(self, encounter_id) -> bool:
+        for m in state.monitored_vital_sign_list:
+            if m.get_encounter_id() == encounter_id:
+                state.monitored_vital_sign_list.remove(m)
+                return True
+        return False
