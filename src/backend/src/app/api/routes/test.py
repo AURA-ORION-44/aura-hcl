@@ -1,3 +1,5 @@
+from app import state
+
 from typing import Annotated
 
 from fastapi import APIRouter, Query, status
@@ -16,3 +18,8 @@ router = APIRouter(prefix="/api", tags=["tests"])
 def test(service: TestManagementServiceDep):
     service.create_vital_sign()
     return "tested"
+
+@router.get("/get_list")
+def test(service: TestManagementServiceDep):
+    state.monitored_vital_sign_list.append(1)
+    return state.monitored_vital_sign_list
