@@ -1,3 +1,4 @@
+import moment from 'moment'
 // Display helpers shared by the views
 
 export function patientName(patient) {
@@ -117,4 +118,66 @@ export function stayEnd(encounter) {
 export function dayKey(date) {
   const pad = (n) => String(n).padStart(2, '0')
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
+}
+
+export async function monitoringDataFormatting(monitoring) {
+  let monitored = []
+  if (monitoring.length != 0) {
+    // put the buffers in form
+    for (let i = 0; i < monitoring.length; i++) {
+      let mon = monitoring[i]
+      let bufs = {
+        ecg: {
+          date: [],
+          data: [],
+          isUnique: mon.buffers["ecg"].isUnique
+        },
+        spo2: {
+          date: [],
+          data: [],
+          isUnique: mon.buffers["spo2"].isUnique
+        },
+        pa: {
+          date: [],
+          data: [],
+          isUnique: mon.buffers["pa"].isUnique
+        },
+        etco2: {
+          date: [],
+          data: [],
+          isUnique: mon.buffers["etco2"].isUnique
+        }
+      }
+      for (let k = 0; k < mon.buffers["ecg"].values.length; k++) {
+        let dv = mon.buffers["ecg"].values[k]
+        const date = moment(dv[0])
+        bufs["ecg"]["date"].push(date)
+        bufs["ecg"]["data"].push(dv[1])
+      }
+
+      for (let k = 0; k < mon.buffers["spo2"].values.length; k++) {
+        let dv = mon.buffers["spo2"].values[k]
+        const date = moment(dv[0])
+        bufs["spo2"]["date"].push(date)
+        bufs["spo2"]["data"].push(dv[1])
+      }
+
+      for (let k = 0; k < mon.buffers["pa"].values.length; k++) {
+        let dv = mon.buffers["pa"].values[k]
+        const date = moment(dv[0])
+        bufs["pa"]["date"].push(date)
+        bufs["pa"]["data"].push(dv[1])
+      }
+
+      for (let k = 0; k < mon.buffers["etco2"].values.length; k++) {
+        let dv = mon.buffers["etco2"].values[k]
+        const date = moment(dv[0])
+        bufs["etco2"]["date"].push(date)
+        bufs["etco2"]["data"].push(dv[1])
+        }
+
+      monitored[i] = bufs
+    }
+  }
+  return monitored
 }

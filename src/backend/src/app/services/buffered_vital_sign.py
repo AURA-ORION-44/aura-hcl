@@ -1,8 +1,10 @@
 import datetime as dt
 
 class BufferedVitalSign:
-    def __init__(self, vitalName):
+    def __init__(self, vitalName, isUnique):
         self.vitalName = vitalName
+        # shows if the values reprresent a single number or should be shown on a chart
+        self.isUnique = isUnique
         self.values = [(dt.datetime.now()-dt.timedelta(seconds=6), 1),
             (dt.datetime.now()-dt.timedelta(seconds=5), 7),
             (dt.datetime.now()-dt.timedelta(seconds=4), 3),

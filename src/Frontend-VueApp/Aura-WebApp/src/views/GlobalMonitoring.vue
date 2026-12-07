@@ -4,10 +4,10 @@
 // pression artérielle (invasive ou non invasive): courbe quand invasive
 // ETCO2 si le patient est intubé
 <script setup>
-import moment from 'moment'
 import ECGChart from '@/components/ECGChart.vue'
 import { computed, onMounted, ref } from 'vue'
 import { getListCurrentMonitoredVitalSigns } from '../api.js'
+import { monitoringDataFormatting } from '../format.js'
 
 const monitoring = ref([])
 let monitored = ref([])
@@ -19,46 +19,8 @@ async function load() {
   error.value = ''
   try {
     monitoring.value = await getListCurrentMonitoredVitalSigns()
-    console.log("Number of monitored vital signs:", monitoring.value.length)
-    if (monitoring.value.length != 0) {
-      console.log("using monitoring value")
-      // put the buffers in form
-      for (let i = 0; i < monitoring.value.length; i++) {
-        console.log("mon1 = ", monitoring.value[i])
-        let mon = monitoring.value[i]
-        let bufs = {
-          ecg: {
-            date: [],
-            data: []
-          },
-          spo2: {
-            date: [],
-            data:[]
-          }
-        }
-        console.log("bufs created")
-        console.log("d,v=", bufs["ecg"]["date"], bufs["ecg"]["data"])
-        console.log("ECG length:", mon.buffers["ecg"].values.length)
-        for (let k = 0; k < mon.buffers["ecg"].values.length; k++) {
-          let dv = mon.buffers["ecg"].values[k]
-          const date = moment(dv[0])
-          bufs["ecg"]["date"].push(date)
-          bufs["ecg"]["data"].push(dv[1])
-        }
-        console.log("d,v=", bufs["ecg"]["date"], bufs["ecg"]["data"])
-
-        for (let k = 0; k < mon.buffers["spo2"].values.length; k++) {
-          let dv = mon.buffers["spo2"].values[k]
-          const date = moment(dv[0])
-          bufs["spo2"]["date"].push(date)
-          bufs["spo2"]["data"].push(dv[1])
-        }
-        console.log("d,v=", bufs["spo2"]["date"], bufs["spo2"]["data"])
-
-        monitored.value[i] = bufs
-      }
-      console.log("mon2 = ", monitored.value)
-    }
+    monitored.value = await monitoringDataFormatting(monitoring.value)
+    console.log("mon3 = ", monitored.value)
   }
     catch (e) {
     error.value = e.message
@@ -90,16 +52,28 @@ onMounted(load)
       <p>there are no monitored people</p>
     </div>
     <div v-for="mon in loading ? [] : monitored">
-      <p class="vital-sign-label">Diagramme d'ECG:</p>
-      <!--<ECGChart class="vital-sign-value" v-for="i in monitored.length" :ecgData="monitored[i]['ecg']"/>-->
-      <ECGChart class="vital-sign-value"
-        :ecgData="mon['ecg']"/>
-      <!--<ECGChart class="vital-sign-value" :ecgData="ecgData"/>-->
-    </div>
+      <div>
+        <p class="vital-sign-label">Diagramme d'ECG:</p>
+        <!--<ECGChart class="vital-sign-value" v-for="i in monitored.length" :ecgData="monitored[i]['ecg']"/>-->
+        <ECGChart class="vital-sign-value"
+          :ecgData="mon['ecg']"/>
+        <!--<ECGChart class="vital-sign-value" :ecgData="ecgData"/>-->
+      </div>
 
-    <div>
-      <p class="vital-sign-label"> SPO2 : </p>
-      <p class="vital-sign-value"> 90% </p>
+      <div>
+        <p class="vital-sign-label"> SPO2 : </p>
+        <p class="vital-sign-value"> {{ mon['spo2'].data[mon['spo2'].data.length - 1] }} </p>
+      </div>
+
+      <div>
+        <p class="vital-sign-label"> PA : </p>
+        <p class="vital-sign-value"> {{ mon['pa'].data[mon['pa'].data.length - 1] }} </p>
+      </div>
+
+      <div>
+        <p class="vital-sign-label"> ETCO2 : </p>
+        <p class="vital-sign-value"> {{ mon['etco2'].data[mon['etco2'].data.length - 1] }} </p>
+      </div>
     </div>
   </div>
 </template>
