@@ -153,3 +153,15 @@ export function createAppointment(appointment) {
 export function updateAppointment(id, appointment) {
   return send('PUT', `/api/appointments/${id}`, appointment)
 }
+
+// monitored vital sign for every current encounter
+export async function getListCurrentMonitoredVitalSigns(limit = 200) {
+  const vitalsigns = await request(`/api/vital_signs/monitored_vital_signs?limit=${limit}`)
+  if (vitalsigns.length > 0) {
+    console.log(vitalsigns[0].buffers["ecg"])
+  }
+  else {
+    console.log("i'm not getting any monitored vital signs")
+  }
+  return vitalsigns
+}

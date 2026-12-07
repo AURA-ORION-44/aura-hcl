@@ -3,13 +3,14 @@ from app.services.buffered_vital_sign import BufferedVitalSign
 class MonitoredVitalSign:
     def __init__(self, encounter_id: int):
         self.encounter_id = encounter_id
-        buf1 = BufferedVitalSign()
-        buf2 = BufferedVitalSign()
-        self.buffers = [buf1, buf2]
+        ecg = BufferedVitalSign("ecg")
+        spo2 = BufferedVitalSign("spo2")
+        self.buffers = {"ecg" : ecg,
+                        "spo2" : spo2}
 
-    def add_buffer(self):
-        buf = BufferedVitalSign()
-        self.buffers.append(buf)
+    def add_buffer(self, vitalName):
+        buf = BufferedVitalSign(vitalName)
+        self.buffers[vitalName] = buf
 
     def get_buffers(self):
         return self.buffers

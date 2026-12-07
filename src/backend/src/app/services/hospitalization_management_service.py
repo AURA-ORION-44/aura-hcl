@@ -14,6 +14,9 @@ from app.models.hospitalization import Hospitalization
 from app.schemas.Encounter import EncounterUpdate
 from app.schemas.Hospitalization import HospitalizationCreate
 
+from app import state
+from app.services.vital_signs_management import VitalSignsManagementService
+
 
 class HospitalizationManagementService:
   """Coordinate creation, partial updates, queries, and deletion of hospitalizations."""
@@ -71,6 +74,8 @@ class HospitalizationManagementService:
       self.session.rollback()
       raise
 
+    vital_signs_management = VitalSignsManagementService(self.session)
+    vital_signs_management.create_monitored_vital_sign(hospitalization.encounter_id)
     return hospitalization
 
   def list_hospitalizations(self, limit: int) -> list[Hospitalization]:
@@ -105,6 +110,15 @@ class HospitalizationManagementService:
     if encounter is None:
       raise NotFound("No current stay")
     return self.get_hospitalization(encounter.id)
+
+  def get_list_current_hospitalizations(self, limit: int) -> list[Hospitalization]:
+    L = self.hospitalizations.list_all(limit).copy()
+    for h in L:
+      # if the encounter has been discharged (actual discharge date not None) remove it from the list
+      if h.encounter.actual_discharge_date:
+          L.remove(h)
+    return L
+
 
   def update_hospitalization(self, encounter_id: int, data: EncounterUpdate) -> Hospitalization:
     """Apply partial (`PATCH`) updates to a hospitalization's underlying `Encounter`.

@@ -25,17 +25,23 @@ class VitalSignsManagementService:
         vs = VitalSigns(weightKg, heightCm, encounterId)
         self.vital_signs.create(vs)
         self.session.commit()
-    
+
     def create_captured_vital_sign(self) -> None:
         cvs = CapturedVitalSign(1, "vital test", 500, [(datetime.now(), 1), (datetime.now(), 2)], False)
         self.captured_vital_sign.create(cvs)
         self.session.commit()
-   
+
     def get_captured_vital_sign(self, id) -> CapturedVitalSign:
         return self.captured_vital_sign.get(id)
 
     def list_captured_vital_sign(self, encounter_id: int) -> list[CapturedVitalSign]:
         return self.captured_vital_sign.list_all(encounter_id, limit)
+
+    def get_monitored_vital_sign(self, encounter_id) -> MonitoredVitalSign | None:
+        for m in state.monitored_vital_sign_list:
+            if m.encounter_id == encounter_id:
+                return m
+        return None
 
     def create_monitored_vital_sign(self, encounter_id) -> bool:
         m = MonitoredVitalSign(encounter_id)
