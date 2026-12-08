@@ -14,6 +14,7 @@ import PatientsView from './views/PatientsView.vue'
 import StayCreatedView from './views/StayCreatedView.vue'
 import StayFormView from './views/StayFormView.vue'
 import GlobalMonitoring from './views/GlobalMonitoring.vue'
+import PatientMonitoring from './views/PatientMonitoring.vue'
 import { getCurrentUser, listPatientHospitalizations } from './api.js'
 import { patientName } from './format.js'
 import { endSession, session, startSession } from './session.js'
@@ -30,6 +31,7 @@ const go = (name, params = {}) => (page.value = { name, ...params })
 
 // shared between pages
 const selectedPatient = ref(null)
+// je pense que ce truc ne devrait pas être partagé par toutes les pages : juste calendar.
 const calendar = ref({ service: true, mine: true, onlySelectedPatient: false })
 const admissionCriteria = ref({})
 // counts the care saved, for the sidebar to load them again
@@ -93,6 +95,7 @@ const section = computed(() => {
   if (name === 'stay-form') return origin === 'care' ? careSection(careOrigin) : page.value.section
   if (['admission', 'admission-patient-form', 'stay-created'].includes(name)) return 'admission'
   if(name === 'globalMonitoring') return 'globalMonitoring'
+  if(name === 'patient-monitoring') return 'patient-monitoring'
   return 'patients'
 })
 const selectedPatientName = computed(() =>
@@ -100,6 +103,7 @@ const selectedPatientName = computed(() =>
 )
 
 function navigate(target) {
+
   if (target === 'admission') admissionCriteria.value = {} // the menu starts a fresh admission
   go(target)
 }
@@ -242,7 +246,12 @@ function leaveCare(patient) {
       <!-- General monitoring -->
       <GlobalMonitoring
         v-if="page.name === 'globalMonitoring'"
+        @patient-monitoring="go('patient-monitoring')"
       />
+
+      <PatientMonitoring
+             v-else-if="page.name === 'patient-monitoring'"
+           />
 
       <!-- Patients -->
       <PatientsView
