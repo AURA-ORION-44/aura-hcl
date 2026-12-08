@@ -1,29 +1,39 @@
-// in the global monitoring only some vital signs are shown :
-// ECG (courbe D2)
-// SpO2
-// pression artérielle (invasive ou non invasive): courbe quand invasive
-// ETCO2 si le patient est intubé
+// in the global monitoring only some vital signs are shown : // ECG (courbe D2) // SpO2 // pression
+artérielle (invasive ou non invasive): courbe quand invasive // ETCO2 si le patient est intubé
 <script setup>
-import { ref } from 'vue'
+import { reactive, ref } from 'vue'
 import AppIcon from '../components/AppIcon.vue'
-
-
-
 
 // component logic
 // declare some reactive state here.
 
-import ECGChart from '@/components/ECGChart.vue';
-import BarChart from '@/components/BarChart.vue';
+import ECGChart from '@/components/ECGChart.vue'
+import BarChart from '@/components/BarChart.vue'
 
 // defining the emit to be able to change page
 const emit = defineEmits(['patient-monitoring'])
 
-const ecgData = { date: [5, 7, 9, 11, 13, 15, 17], data: [5, 7, 3, 11, 9, 15, 5] };
-const spo2 = 90;
+// hard-coded values for debugging. Will be different at the end for sure => connexion to make
+// once the api calls are implemented
+const ecgData1 = { date: [10, 7, 9, 11, 13, 15, 17], data: [5, 7, 3, 11, 9, 15, 5] }
+const ecgData2 = { date: [1, 7, 5, 11, 2, 15, 17], data: [5, 7, 12, 11, 2, 15, 8] }
+
+const paData1 = { date: [10, 7, 9, 11, 13, 15, 17], data: [800, 4, 6, 9, 12, 10, 7] }
+const paData2 = { date: [1, 7, 5, 11, 2, 15, 17], data: [3, 9, 6, 8, 14, 11, 4] }
+
+const nom_patient_1 = "Michel"
+const nom_patent_2 = "Paulette"
+
+const constData1 = { Spo2: 90, PA: 7 , ETCO2 : 100}
+const constData2 = { Spo2: 85, PA: 6.7 }
+
+const ecgDatas = reactive({ nom_patient_1: ecgData1, nom_patent_2: ecgData2 })
+const paDatas = reactive({ nom_patient_1: paData1})
+const constDatas = reactive( { nom_patient_1: constData1, nom_patent_2: constData2})
 
 </script>
 <!-- ptet que ce que j'ai fait etre a mettre en template?? -->
+
 <template>
   <header class="page-header">
     <div class="heading">
@@ -36,59 +46,114 @@ const spo2 = 90;
     </div>
   </header>
 
-<!--<BarChart/>-->
-<div class="monitoring-box">
+<!-- showing as a list of reports -->
+  <li v-for="(value, patientKey) in ecgDatas" v-bind:key="patientKey">
+    <div class="monitoring-box">
+      <div class="chart-wrapper">
+      <!-- ECGChart : modifier pour faire un component à 2 param.  -->
+        <ECGChart class="vital-sign-value" :ecgData="value" :paData="paDatas[patientKey]" />
+      </div>
 
- <div class="chart-wrapper">
-   <ECGChart class="vital-sign-value" :ecgData="ecgData"/>
- </div>
+      <ol class="constant-card" v-for="(val,k) in constDatas[patientKey]" v-bind:key="k">
+        <div class="constant-item">
+          <h1>{{k}}</h1>
+          <h2>{{val}}</h2>
+        </div>
+      </ol>
 
- <div class="constant-card">
-   <p>SPO2</p>
-   <!-- trouver le moyen d'y mettre une data -->
-   <p> :spo2</p>
- </div>
- <button type="button" class="btn btn-small " @click="emit('patient-monitoring')" >
-   <AppIcon name="eye" :size="14" />
-   Afficher le détail...
- </button>
-
-</div>
-
+      <div class="patient-panel">
+        <p>{{patientKey}}</p>
+        <button type="button" class="btn btn-small" @click="emit('patient-monitoring')">
+          <AppIcon name="eye" :size="14" />
+          Détails...
+        </button>
+      </div>
+    </div>
+  </li>
 
 </template>
 
+<!-- Note : a mettre dans le css?? à voir à la fin si mieux en termes de lisibilité -->
 <style scoped>
 .monitoring-box {
-  border: 5px solid #e9eaee;      /* thin border around the box */
-  border-radius: 8px;      /* rounded corners */
+  border: 5px solid #e9eaee; /* thin border around the box */
+  border-radius: 8px; /* rounded corners */
   box-sizing: border-box;
-  background: #fff;                /* white background */
-  padding: 20px 24px;              /* space inside the box */
+  background: #fff; /* white background */
+  padding: 20px 24px; /* space inside the box */
   width: 100%;
-  height: 200px;
+  height: clamp(160px, 30vh, 240px); /* scales with screen height */
   display: flex;
   flex-direction: row;
   align-items: stretch;
   gap: 24px;
+  overflow: hidden; /* nothing renders outside the box */
 }
 
 /*for the chart*/
 .chart-wrapper {
-  width: 50%;            /* exactly half of the box's inner width */
+  flex: 0 0 50%; /* basis of half the box; shrinks only if the card + button don't fit */
   min-width: 0;
   display: flex;
   flex-direction: column;
 }
 
+/* patient name + button on the right: centered column, no card look */
+.patient-panel {
+  flex: 0 0 auto;
+  margin-left: auto; /* pinned to the right edge whether there are 2 or 3 cards */
+  display: flex;
+  flex-direction: column;
+  justify-content: center; /* centered in height */
+  align-items: center; /* centered in width */
+  gap: 8px;
+}
+
+.patient-panel p {
+  font-size:16px;
+  font-weight: 700;
+  color: var(--color-text)
+}
 /*could be in the css file? */
 .constant-card {
-
-  border: 5px solid #e9eaee;      /* thin border around the box */
-  border-radius: 8px;      /* rounded corners */
+  border: 5px solid #e9eaee; /* thin border around the box */
+  border-radius: 8px; /* rounded corners */
+  box-sizing: border-box;
+  flex: 0 0 auto; /* never grows or shrinks: width is fixed, not content-driven */
+  width: clamp(100px, 10vw, 40%); /* same fixed width for every card, scales with screen */
   display: flex;
-  flex-direction: columns
+  flex-direction: column;
+  justify-content: center; /* centers the items vertically in the card */
+  align-items: center; /* centers the items horizontally in the card */
+  gap: 8px;
+  padding: 12px 16px;
+}
 
+.constant-item {
+  flex: 0 0 28%; /* fixed share of the card height, same size/position for 2 or 3 items */
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-rows: auto 1fr; /* h1 on top, h2 fills and centers in the rest */
+}
 
+.constant-card h1 {
+  margin: 0;
+  text-align: center; /* h1 centered horizontally at the top of the item */
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.constant-card h2{
+  margin: 0;
+  display: flex;
+  align-items: center; /* centers the value vertically in the remaining space */
+  justify-content: center; /* centers the value horizontally */
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--color-patient);
 }
 </style>

@@ -17,13 +17,27 @@ import BarChart from '@/components/BarChart.vue';
     </div>
     <div class="title-row">
       <div>
-        <h1 class="page-title"> Détail Patient!!!!!!!!!!!!!</h1>
+        <h1 class="page-title"> Détail Patient</h1>
       </div>
     </div>
   </header>
 
+  <div class="monitoring-patient-box">
+    
+  </div>
+
 </template>
 
 <style scoped>
+
+.monitoring-patient-box {
+  border: 5px solid #e9eaee; /* thin border around the box */
+   border-radius: 8px; /* rounded corners */
+   box-sizing: border-box;
+   background: #fff; /* white background */
+   padding: 20px 24px; /* space inside the box */
+   width: 100%;
+  
+}
 
 </style>

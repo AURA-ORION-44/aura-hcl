@@ -9,6 +9,7 @@
 </template>
 
 <script setup>
+import { computed } from 'vue'
 import { Line } from 'vue-chartjs'
 import {
   Chart as ChartJS, Title, Tooltip, Legend, LineElement, CategoryScale, LinearScale, Filler, PointElement,
@@ -24,25 +25,55 @@ ChartJS.register(CategoryScale,
  Legend,
  Filler)
 
+// default : empty sets (for exaplie when we dont need pa)
 const props = defineProps({
-  ecgData: Object
+  ecgData: {
+    type: Object,
+    default: () => ({ date: [], data: [] })
+  },
+  paData: {
+    type: Object,
+    default: () => ({ date: [], data: [] })
+  }
 })
 
 console.log("ecgdata : ")
 console.log(props.ecgData)
 
-const chartData = {
+const chartData = computed(() => ({
   labels: props.ecgData.date,
-  datasets: [{
-    data: props.ecgData.data,
-    borderColor: '#c4262e'
-  }]
-}
+  datasets: [
+    {
+      label: 'ECG',
+      data: props.ecgData.data,
+      borderColor: '#c4262e'
+    },
+    {
+      label: 'PA',
+      data: props.paData.data,
+      borderColor: '#8e44ad',
+      yAxisID: 'y1'
+    }
+  ]
+}))
 
 const chartOptions = {
   responsive: true,
   maintainAspectRatio: false,
   pointRadius: 0,
+  scales: {
+    y: {
+      type: 'linear',
+      position: 'left',
+      ticks: { color: '#c4262e' }
+    },
+    y1: {
+      type: 'linear',
+      position: 'left',
+      grid: { drawOnChartArea: false }, // keep only the first axis gridlines
+      ticks: { color: '#8e44ad' }
+    }
+  },
   plugins: {
     legend: {
       display: false,
@@ -50,7 +81,7 @@ const chartOptions = {
     title: {
       text: 'Electrocardiogramme',
     },
-  
+
   }
 }
 
