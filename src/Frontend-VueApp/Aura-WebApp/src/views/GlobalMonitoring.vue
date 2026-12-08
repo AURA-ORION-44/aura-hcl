@@ -6,10 +6,11 @@
 <script setup>
 import ECGChart from '@/components/ECGChart.vue'
 import { computed, onMounted, ref } from 'vue'
-import { getListCurrentMonitoredVitalSigns } from '../api.js'
+import { getListCurrentMonitoredVitalSigns, getListPatientsForCurrentMonitoredSigns } from '../api.js'
 import { monitoringDataFormatting } from '../format.js'
 
 const monitoring = ref([])
+const patients = ref([])
 let monitored = ref([])
 const loading = ref(true)
 const error = ref('')
@@ -19,8 +20,11 @@ async function load() {
   error.value = ''
   try {
     monitoring.value = await getListCurrentMonitoredVitalSigns()
-    monitored.value = await monitoringDataFormatting(monitoring.value)
-    console.log("mon3 = ", monitored.value)
+    console.log("mon1 = ", monitoring.value)
+    patients.value = await getListPatientsForCurrentMonitoredSigns(monitoring.value)
+    console.log("pat = ", patients.value)
+    monitored.value = await monitoringDataFormatting(monitoring.value, patients.value)
+    console.log("mon2 = ", monitored.value)
   }
     catch (e) {
     error.value = e.message
@@ -52,6 +56,10 @@ onMounted(load)
       <p>there are no monitored people</p>
     </div>
     <div v-for="mon in loading ? [] : monitored">
+      <div>
+        <p class="vital-sign-label"> Patient : </p>
+        <p class="vital-sign-value"> {{ mon['patient'] }} </p>
+      </div>
       <div>
         <p class="vital-sign-label">Diagramme d'ECG:</p>
         <!--<ECGChart class="vital-sign-value" v-for="i in monitored.length" :ecgData="monitored[i]['ecg']"/>-->

@@ -165,3 +165,15 @@ export async function getListCurrentMonitoredVitalSigns(limit = 200) {
   }
   return vitalsigns
 }
+
+export async function getListPatientsForCurrentMonitoredSigns(monitored) {
+  let patients = []
+  let patient
+  for (let i = 0; i < monitored.length; i++) {
+    let mon = monitored[i]
+    let encounter_id = mon.encounter_id
+    patient = await request(`/api/hospitalizations/getPatient?encounter_id=${encounter_id}`)
+    patients.push(patient)
+  }
+  return patients
+}

@@ -120,13 +120,14 @@ export function dayKey(date) {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
 }
 
-export async function monitoringDataFormatting(monitoring) {
+export async function monitoringDataFormatting(monitoring, patients) {
   let monitored = []
   if (monitoring.length != 0) {
     // put the buffers in form
     for (let i = 0; i < monitoring.length; i++) {
       let mon = monitoring[i]
       let bufs = {
+        patient: patientName(patients[i]),
         ecg: {
           date: [],
           data: [],

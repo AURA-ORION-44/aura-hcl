@@ -11,6 +11,7 @@ from app.dao.patient_dao import PatientDAO
 from app.errors import AppError, Conflict, NotFound
 from app.models.encounter import Encounter
 from app.models.hospitalization import Hospitalization
+from app.models.patient import Patient
 from app.schemas.Encounter import EncounterUpdate
 from app.schemas.Hospitalization import HospitalizationCreate
 
@@ -184,3 +185,10 @@ class HospitalizationManagementService:
       raise Conflict("Stay has care appointments")
     self.encounters.delete(hospitalization.encounter)
     self.session.commit()
+
+  def get_patient(self, encounter_id: int) -> Patient:
+      patient_id = self.encounters.get(encounter_id).patient_id
+      patient = self.patients.get_detailed(patient_id)
+      if patient is None:
+        raise NotFound("Patient not found")
+      return patient
