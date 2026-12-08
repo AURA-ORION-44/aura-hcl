@@ -8,12 +8,13 @@ from fastapi import Depends
 
 from app.deps import TestManagementServiceDep
 from app.deps import VitalSignsManagementServiceDep
+from app.deps import HospitalizationManagementServiceDep
 from app.services.monitored_vital_sign import MonitoredVitalSign
 
 from sqlalchemy.orm import Session
 from app.db import get_db
 
-router = APIRouter(prefix="/api", tags=["vital signs"])
+router = APIRouter(prefix="/api/vital_signs", tags=["vital signs"])
 
 @router.post("/create_captured_vital_sign")
 def create_captured_vital_sign(service: VitalSignsManagementServiceDep):
@@ -22,7 +23,7 @@ def create_captured_vital_sign(service: VitalSignsManagementServiceDep):
 
 @router.get("/get_mon_list")
 def get_mon_list():
-    return state.monitored_vital_sign_list 
+    return state.monitored_vital_sign_list
 
 query_parameters = {"encounter_id": int}
 query_model = create_model("Query", **query_parameters)
@@ -39,6 +40,21 @@ def get_all_buffers():
     for m in state.monitored_vital_sign_list:
         L.append(m.get_buffers())
     return L
+
+@router.get("/monitored_vital_signs")
+def get_all_monitoredvitalsigns(hospitalizationService: HospitalizationManagementServiceDep, monitoringService: VitalSignsManagementServiceDep, limit:int):
+    monitored_vital_sign_list = []
+    # get the list of current hospitalization to be able to get the encounter ids
+    currentHospitalizations = hospitalizationService.get_list_current_hospitalizations(limit)
+    # get the monitored_vital_signs for each encounters
+    for hospitalization in currentHospitalizations:
+        m = monitoringService.get_monitored_vital_sign(hospitalization.encounter_id)
+        if m == None:
+            monitoringService.create_monitored_vital_sign(hospitalization.encounter_id)
+            m = monitoringService.get_monitored_vital_sign(hospitalization.encounter_id)
+        monitored_vital_sign_list.append(m)
+    return monitored_vital_sign_list
+
 
 #permet de rajouter un paramètre (lien?param=...)
 query_parameters = {"encounter_id": int}

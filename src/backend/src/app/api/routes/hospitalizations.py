@@ -3,10 +3,18 @@ from fastapi import APIRouter, Query, Response, status
 from app.deps import HospitalizationManagementServiceDep
 from app.schemas.Encounter import EncounterUpdate
 from app.schemas.Hospitalization import HospitalizationCreate, HospitalizationOut
+from app.schemas.Patient import PatientOut
 
 
 router = APIRouter(prefix="/api/hospitalizations", tags=["hospitalizations"])
 
+# this needs to be before the dynamic routes "/{encounter_id}" so I just put it at the beginning
+@router.get("/getPatient", response_model=PatientOut)
+def get_patient(
+    encounter_id: int,
+    service: HospitalizationManagementServiceDep,
+):
+    return service.get_patient(encounter_id)
 
 @router.get("", response_model=list[HospitalizationOut])
 def list_hospitalizations(
