@@ -1,4 +1,4 @@
-from app.services.buffered_vital_sign import BufferedVitalSign
+from app.utils.vital_signs.buffered_vital_sign import BufferedVitalSign
 
 class MonitoredVitalSign:
     def __init__(self, encounter_id: int):
