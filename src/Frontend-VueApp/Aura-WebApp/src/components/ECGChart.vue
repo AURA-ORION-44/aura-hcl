@@ -31,24 +31,21 @@ ChartJS.register(CategoryScale,
 const props = defineProps({
   ecgData: {
     type: Object,
-    default: () => ({ date: [], data: [] })
+    default: () => ({ date: [], data: [], isUnique:true})
   },
   paData: {
     type: Object,
-    default: () => ({ date: [], data: [] })
+    default: () => ({ date: [], data: [], isUnique:true })
   }
 })
-
-console.log("ecgdata : ")
-console.log(props.ecgData)
-
+console.log("paData : ", props.paData)
 const chartData = computed(() => ({
   labels: props.ecgData.date,
   datasets: [
     {
       label: 'ECG',
       data: props.ecgData.data,
-      borderColor: '#c4262e'
+      borderColor: '#c4262e',
     },
     {
       label: 'PA',
@@ -64,6 +61,15 @@ const chartOptions = {
   maintainAspectRatio: false,
   pointRadius: 0,
   scales: {
+    x: {
+      type: 'time',
+      time: {
+        unit: 'second'
+      },
+      displayFormats: {
+        second:'HH:mm:ss'
+      }
+    },
     y: {
       type: 'linear',
       position: 'left',
@@ -83,17 +89,6 @@ const chartOptions = {
     title: {
       text: 'Electrocardiogramme',
     },
-  },
-  scales: {
-    x: {
-      type: 'time',
-      time: {
-        unit: 'second'
-      },
-      displayFormats: {
-        second:'HH:mm:ss'
-      }
-    }
   }
 
 }
