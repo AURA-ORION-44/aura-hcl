@@ -12,15 +12,17 @@
 import { computed } from 'vue'
 import { Line } from 'vue-chartjs'
 import {
-  Chart as ChartJS, Title, Tooltip, Legend, LineElement, CategoryScale, LinearScale, Filler, PointElement,
+  Chart as ChartJS, Title, TimeScale, Tooltip, Legend, LineElement, CategoryScale, LinearScale, Filler, PointElement,
   Colors
 } from 'chart.js'
+import 'chartjs-adapter-moment'
 
 ChartJS.register(CategoryScale,
  LinearScale,
  PointElement,
  LineElement,
  Title,
+ TimeScale,
  Tooltip,
  Legend,
  Filler)
@@ -81,8 +83,19 @@ const chartOptions = {
     title: {
       text: 'Electrocardiogramme',
     },
-
+  },
+  scales: {
+    x: {
+      type: 'time',
+      time: {
+        unit: 'second'
+      },
+      displayFormats: {
+        second:'HH:mm:ss'
+      }
+    }
   }
+
 }
 
 </script>
