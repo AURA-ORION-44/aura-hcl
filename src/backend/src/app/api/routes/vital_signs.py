@@ -9,7 +9,7 @@ from fastapi import Depends
 from app.deps import TestManagementServiceDep
 from app.deps import VitalSignsManagementServiceDep
 from app.deps import HospitalizationManagementServiceDep
-from app.services.monitored_vital_sign import MonitoredVitalSign
+from app.utils.vital_signs.monitored_vital_sign import MonitoredVitalSign
 
 from sqlalchemy.orm import Session
 from app.db import get_db
