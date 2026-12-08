@@ -1,14 +1,15 @@
 // in the global monitoring only some vital signs are shown : // ECG (courbe D2) // SpO2 // pression
 artérielle (invasive ou non invasive): courbe quand invasive // ETCO2 si le patient est intubé
 <script setup>
-import { reactive, ref } from 'vue'
 import AppIcon from '../components/AppIcon.vue'
 
 // component logic
 // declare some reactive state here.
 
+import { computed, onMounted, ref, reactive } from 'vue'
 import ECGChart from '@/components/ECGChart.vue'
-import BarChart from '@/components/BarChart.vue'
+import { getListCurrentMonitoredVitalSigns, getListPatientsForCurrentMonitoredSigns } from '../api.js'
+import { monitoringDataFormatting } from '../format.js'
 
 // defining the emit to be able to change page
 const emit = defineEmits(['patient-monitoring'])
@@ -30,10 +31,6 @@ const constData2 = { Spo2: 85, PA: 6.7 }
 const ecgDatas = reactive({ nom_patient_1: ecgData1, nom_patent_2: ecgData2 })
 const paDatas = reactive({ nom_patient_1: paData1})
 const constDatas = reactive( { nom_patient_1: constData1, nom_patent_2: constData2})*/
-import ECGChart from '@/components/ECGChart.vue'
-import { computed, onMounted, ref } from 'vue'
-import { getListCurrentMonitoredVitalSigns, getListPatientsForCurrentMonitoredSigns } from '../api.js'
-import { monitoringDataFormatting } from '../format.js'
 
 const monitoring = ref([])
 const patients = ref([])
@@ -76,26 +73,56 @@ onMounted(load)
   </header>
 
 <!-- showing as a list of reports -->
-  <li v-for="(value, patientKey) in ecgDatas" v-bind:key="patientKey">
-    <div class="monitoring-box">
-      <div class="chart-wrapper">
-      <!-- ECGChart : modifier pour faire un component à 2 param.  -->
-        <ECGChart class="vital-sign-value" :ecgData="value" :paData="paDatas[patientKey]" />
-      </div>
+  <div class="page-content">
+    <div v-if="loading">
+      <p>diagram is loading</p>
+    </div>
 
-      <ol class="constant-card" v-for="(val,k) in constDatas[patientKey]" v-bind:key="k">
-        <div class="constant-item">
-          <h1>{{k}}</h1>
-          <h2>{{val}}</h2>
+    <div v-else-if="!error && monitored.length === 0">
+      <p>there are no monitored people</p>
+    </div>
+    <li v-for="mon in loading ? [] : monitored" v-bind:key="mon">
+      <!-- <li v-for="(value, patientKey) in ecgDatas" v-bind:key="patientKey"> -->
+        <div class="monitoring-box">
+          <div class="chart-wrapper">
+          <!-- note pa : 1 seule val si non invasive => check render graphe à ce sujet.  -->
+            <ECGChart class="vital-sign-value" :ecgData="mon['ecg']" :paData="mon['pa']" />
+          </div>
+
+          <div class="constant-card">
+            <div class="constant-item">
+              <h1>Spo2</h1>
+              <h2>{{ mon['spo2'].data[mon['spo2'].data.length - 1] }}</h2>
+            </div>
+          </div>
+
+
+          <div class="constant-card">
+            <div class="constant-item" v-if="mon['pa'].data != []">
+              <h1>PA</h1>
+              <h2>{{ mon['pa'].data[mon['pa'].data.length - 1] }}</h2>
+            </div>
+          </div>
+
+          <div class="constant-card">
+            <div class="constant-item" v-if="mon['etco2'].data != []">
+              <h1>ETCo2</h1>
+              <h2>{{ mon['etco2'].data[mon['etco2'].data.length - 1] }}</h2>
+            </div>
+          </div>
+
+
+
+          <div class="patient-panel">
+            <p>{{mon.patient}}</p>
+            <button type="button" class="btn btn-small" @click="emit('patient-monitoring')">
+              <AppIcon name="eye" :size="14" />
+              Détails...
+            </button>
+          </div>
         </div>
-      </ol>
-
-      <div class="patient-panel">
-        <p>{{patientKey}}</p>
-        <button type="button" class="btn btn-small" @click="emit('patient-monitoring')">
-          <AppIcon name="eye" :size="14" />
-          Détails...
-        </button>
+      </li>
+    </div>
  <!--
   <div class="page-content">
     <div v-if="loading">
@@ -129,10 +156,10 @@ onMounted(load)
 
       <div>
         <p class="vital-sign-label"> ETCO2 : </p>
-        <p class="vital-sign-value"> {{ mon['etco2'].data[mon['etco2'].data.length - 1] }} </p>-->
+        <p class="vital-sign-value"> {{ mon['etco2'].data[mon['etco2'].data.length - 1] }} </p>
       </div>
     </div>
-  </li>
+  </li>-->
 
 </template>
 
