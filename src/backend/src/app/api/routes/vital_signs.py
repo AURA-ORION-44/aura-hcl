@@ -48,7 +48,11 @@ def get_all_monitoredvitalsigns(hospitalizationService: HospitalizationManagemen
     currentHospitalizations = hospitalizationService.get_list_current_hospitalizations(limit)
     # get the monitored_vital_signs for each encounters
     for hospitalization in currentHospitalizations:
-        monitored_vital_sign_list.append(monitoringService.get_monitored_vital_sign(hospitalization.encounter_id))
+        m = monitoringService.get_monitored_vital_sign(hospitalization.encounter_id)
+        if m == None:
+            monitoringService.create_monitored_vital_sign(hospitalization.encounter_id)
+            m = monitoringService.get_monitored_vital_sign(hospitalization.encounter_id)
+        monitored_vital_sign_list.append(m)
     return monitored_vital_sign_list
 
 

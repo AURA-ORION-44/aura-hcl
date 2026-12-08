@@ -116,7 +116,7 @@ class HospitalizationManagementService:
     L = self.hospitalizations.list_all(limit).copy()
     for h in L:
       # if the encounter has been discharged (actual discharge date not None) remove it from the list
-      if h.encounter.actual_discharge_date:
+      if not(self.encounters.isOpen(h.encounter.id, datetime.now())):
           L.remove(h)
     return L
 

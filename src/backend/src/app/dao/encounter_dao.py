@@ -27,6 +27,22 @@ class EncounterDAO:
     stmt = select(Encounter).where(Encounter.stay_number == stay_number)
     return self.session.scalar(stmt)
 
+  def isOpen(self, encounter_id: int, now: datetime) -> bool:
+      stmt = (
+        select(Encounter)
+        .where(
+          Encounter.id == encounter_id,
+          or_(Encounter.actual_discharge_date.is_(None), Encounter.actual_discharge_date > now),
+          Encounter.status.not_in(CLOSED_STATUSES),
+        )
+        .order_by(Encounter.admission_date.desc())
+        .limit(1)
+      )
+      response = self.session.scalar(stmt)
+      if response:
+          return True
+      return False
+
   def get_current(self, patient_id: int, now: datetime) -> Encounter | None:
     """Return the patient's most recently admitted active stay in progress at `now`.
 
