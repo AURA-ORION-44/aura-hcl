@@ -68,7 +68,7 @@ setInterval(load, 1000)
 <template>
   <header class="page-header">
     <div class="heading">
-      <h2 class="service-name">Service de réanimation</h2>patientName
+      <h2 class="service-name">Service de réanimation</h2>
     </div>
     <div class="title-row">
       <div>
@@ -127,7 +127,7 @@ setInterval(load, 1000)
           </div>
         </div>
       </li>
-    </div> 
+    </div>
 </template>
 
 <!-- Note : a mettre dans le css?? à voir à la fin si mieux en termes de lisibilité -->
