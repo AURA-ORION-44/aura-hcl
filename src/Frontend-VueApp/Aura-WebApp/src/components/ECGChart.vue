@@ -39,8 +39,9 @@ const props = defineProps({
   }
 })
 console.log("paData : ", props.paData)
+// x labels come from the ecg dates, or from the pa dates when there is no ecg data
 const chartData = computed(() => ({
-  labels: props.ecgData.date,
+  labels: (props.ecgData.date ?? []).length > 0 ? props.ecgData.date : props.paData.date,
   datasets: [
     {
       label: 'ECG',
@@ -56,7 +57,8 @@ const chartData = computed(() => ({
   ]
 }))
 
-const chartOptions = {
+// each y axis is only displayed when its dataset has values
+const chartOptions = computed(() => ({
   responsive: true,
   maintainAspectRatio: false,
   pointRadius: 0,
@@ -73,11 +75,13 @@ const chartOptions = {
     y: {
       type: 'linear',
       position: 'left',
+      display: (props.ecgData.data ?? []).length > 0,
       ticks: { color: '#c4262e' }
     },
     y1: {
       type: 'linear',
       position: 'left',
+      display: (props.paData.data ?? []).length > 0,
       grid: { drawOnChartArea: false }, // keep only the first axis gridlines
       ticks: { color: '#8e44ad' }
     }
@@ -90,8 +94,7 @@ const chartOptions = {
       text: 'Electrocardiogramme',
     },
   }
-
-}
+}))
 
 </script>
 

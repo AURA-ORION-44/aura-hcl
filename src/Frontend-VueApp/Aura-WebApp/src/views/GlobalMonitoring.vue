@@ -2,11 +2,7 @@
 artérielle (invasive ou non invasive): courbe quand invasive // ETCO2 si le patient est intubé
 <script setup>
 import AppIcon from '../components/AppIcon.vue'
-
-// component logic
-// declare some reactive state here.
-
-import { computed, onMounted, ref, reactive } from 'vue'
+import {onMounted, ref} from 'vue'
 import ECGChart from '@/components/ECGChart.vue'
 import { getListCurrentMonitoredVitalSigns, getListPatientsForCurrentMonitoredSigns } from '../api.js'
 import { monitoringDataFormatting } from '../format.js'
@@ -58,12 +54,11 @@ async function load() {
 onMounted(load)
 
 </script>
-<!-- ptet que ce que j'ai fait etre a mettre en template?? -->
 
 <template>
   <header class="page-header">
     <div class="heading">
-      <h2 class="service-name">Service de réanimation</h2>
+      <h2 class="service-name">Service de réanimation</h2>patientName
     </div>
     <div class="title-row">
       <div>
@@ -115,52 +110,14 @@ onMounted(load)
 
           <div class="patient-panel">
             <p>{{mon.patient}}</p>
-            <button type="button" class="btn btn-small" @click="emit('patient-monitoring')">
+            <button type="button" class="btn btn-small" @click="emit('patient-monitoring', mon.patient)">
               <AppIcon name="eye" :size="14" />
               Détails...
             </button>
           </div>
         </div>
       </li>
-    </div>
- <!--
-  <div class="page-content">
-    <div v-if="loading">
-      <p>diagram is loading</p>
-    </div>
-    <div v-else-if="!error && monitored.length === 0">
-      <p>there are no monitored people</p>
-    </div>
-    <div v-for="mon in loading ? [] : monitored">
-      <div>
-        <p class="vital-sign-label"> Patient : </p>
-        <p class="vital-sign-value"> {{ mon['patient'] }} </p>
-      </div>
-      <div>
-        <p class="vital-sign-label">Diagramme d'ECG:</p>
-        comment <ECGChart class="vital-sign-value" v-for="i in monitored.length" :ecgData="monitored[i]['ecg']"/>
-        <ECGChart class="vital-sign-value"
-          :ecgData="mon['ecg']"/>
-        comment <ECGChart class="vital-sign-value" :ecgData="ecgData"/>
-      </div>
-
-      <div>
-        <p class="vital-sign-label"> SPO2 : </p>
-        <p class="vital-sign-value"> {{ mon['spo2'].data[mon['spo2'].data.length - 1] }} </p>
-      </div>
-
-      <div>
-        <p class="vital-sign-label"> PA : </p>
-        <p class="vital-sign-value"> {{ mon['pa'].data[mon['pa'].data.length - 1] }} </p>
-      </div>
-
-      <div>
-        <p class="vital-sign-label"> ETCO2 : </p>
-        <p class="vital-sign-value"> {{ mon['etco2'].data[mon['etco2'].data.length - 1] }} </p>
-      </div>
-    </div>
-  </li>-->
-
+    </div> 
 </template>
 
 <!-- Note : a mettre dans le css?? à voir à la fin si mieux en termes de lisibilité -->
@@ -210,7 +167,8 @@ onMounted(load)
   border-radius: 8px; /* rounded corners */
   box-sizing: border-box;
   flex: 0 0 auto; /* never grows or shrinks: width is fixed, not content-driven */
-  width: clamp(100px, 10vw, 40%); /* same fixed width for every card, scales with screen */
+  width: 10%; /* same fixed width for every card, scales with screen */
+  height : 96%;
   display: flex;
   flex-direction: column;
   justify-content: center; /* centers the items vertically in the card */
