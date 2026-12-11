@@ -120,6 +120,7 @@ setInterval(load, 1000)
    background: #fff; /* white background */
    padding: 20px 24px; /* space inside the box */
    width: 100%;
+   height: 100%;
    display: flex;
    flex-direction: column;
 }
@@ -127,6 +128,7 @@ setInterval(load, 1000)
 
 .chart-wrapper {
   width: 100%;
+  height: 40%;
   }
 
 .constants-row {
