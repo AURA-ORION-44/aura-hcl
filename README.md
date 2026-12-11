@@ -74,6 +74,13 @@ cd src/Frontend-VueApp/Aura-WebApp
 npm run dev
 ```
 
+Et enfin pour le simulateur de moniteur: 
+```bash
+cd src/backend/src/app/utils/vital_signs/intellipy-main
+python3 sim/server.py
+```
+
+
 Ouvrez http://localhost:5173 et connectez-vous avec un des comptes de démonstration.
 
 ## Documentation
