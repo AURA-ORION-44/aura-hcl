@@ -1,8 +1,25 @@
+import sys
+import os
+import importlib
 import logging
 import math
 import threading
 from collections import deque
 from datetime import datetime, timedelta
+from pathlib import Path
+
+
+#if not __package__:
+    # Make CLI runnable from source tree with
+    #    python src/package
+    #package_source_path = os.path.dirname(os.path.dirname("../intellipy-main/intellipy-main/src/"))
+package_source_path = (
+    Path(__file__).resolve().parent
+    / "intellipy-main"
+    / "intellipy-main"
+    / "src"
+)
+sys.path.insert(0, str(package_source_path))
 
 logger = logging.getLogger(__name__)
 
@@ -39,8 +56,18 @@ def _is_number(value):
     return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
 
 
+WAVE_CLASS = "NOM_MOC_VMO_METRIC_SA_RT"  # courbes
+NUM_CLASS = "NOM_MOC_VMO_METRIC_NU"      # valeurs numériques
+MONITOR_CLASSES = [WAVE_CLASS, NUM_CLASS]
+
+
 class MonitorReader:
-    def __init__(self, port=24005, timeout=3.0, retry_seconds=3.0, client_factory=None):
+    """Une seule connexion au moniteur, partagée par tous les HumanStream.
+
+    port=None : même comportement que simple/client.py -> IntellivueClient("udp").
+    """
+
+    def __init__(self, port=None, timeout=3.0, retry_seconds=3.0, client_factory=None):
         self.port = port
         self.timeout = timeout
         self.retry_seconds = retry_seconds
@@ -70,7 +97,7 @@ class MonitorReader:
                 return
             self._thread.join(timeout=self.timeout + 2)
         self._stop.clear()
-        self._thread = threading.Thread(target=self._run, daemon=True)
+        self._thread = threading.Thread(target=self._run, daemon=True, name="MonitorReader")
         self._thread.start()
 
     def stop(self, wait=True):
@@ -78,21 +105,33 @@ class MonitorReader:
         if wait and self._thread is not None and self._thread is not threading.current_thread():
             self._thread.join(timeout=self.timeout + 2)
 
+    def _make_client(self):
+        if self.client_factory:
+            return self.client_factory(self.port, self.timeout)
+        from intellipy.client import IntellivueClient
+        # didn't work
+        #intelli = importlib.import_module("app.utils.vital_signs.intellipy-main.intellipy-main.src.intellipy.client")
+
+        if self.port is None:
+            print("-------------------------running IntellivueClient('udp') ---------------------")
+            return IntellivueClient("udp")
+        print("-------------------------running IntellivueClient('udp', portNumber=self.port, timeout=self.timeout) ---------------------")
+        return IntellivueClient("udp", portNumber=self.port, timeout=self.timeout)
+
     def _run(self):
         while not self._stop.is_set():
             try:
-                if self.client_factory:
-                    client = self.client_factory(self.port, self.timeout)
-                else:
-                    from intellipy.client import IntellivueClient
-
-                    client = IntellivueClient("udp", portNumber=self.port, timeout=self.timeout)
+                logger.info("Création du client...")
+                client = self._make_client()
                 with client:
+                    logger.info("Association en cours (attente de l'annonce du moniteur)...")
                     client.associate()
-                    client.set_wave_priority([s for s in client.enumerate() if s.kind == "wave"])
+                    logger.info("Associé, énumération des signaux...")
+                    signals = client.enumerate(classes=MONITOR_CLASSES)
+                    client.set_wave_priority([s for s in signals if s.kind == "wave"])
                     self.connected = True
-                    logger.info("Connecté au moniteur.")
-                    for sample in client.stream():
+                    logger.info("Connecté au moniteur (%d signaux).", len(signals))
+                    for sample in client.stream(classes=MONITOR_CLASSES):
                         if self._stop.is_set():
                             break
                         with self._lock:
@@ -103,15 +142,15 @@ class MonitorReader:
                             except Exception:
                                 logger.exception("Erreur chez un abonné du moniteur.")
             except Exception as error:
-                logger.warning("Moniteur indisponible (%s). Nouvel essai dans %s s.", error, self.retry_seconds)
+                logger.warning("Moniteur indisponible (%s: %s). Nouvel essai dans %s s.",
+                               type(error).__name__, error, self.retry_seconds)
             self.connected = False
             self._stop.wait(self.retry_seconds)
-
 
 class HumanStream:
     shared_reader = None
 
-    def __init__(self, encounter_id, vital_sign, max_samples=None, reader=None):
+    def __init__(self, encounter_id, vital_sign, max_samples=None, reader=None, autostart=True):
         vital_sign = vital_sign.strip()
         if vital_sign not in VITAL_SIGNS:
             raise ValueError(f"Constante non supportée '{vital_sign}'. Valeurs autorisées : {tuple(VITAL_SIGNS)}")
@@ -136,6 +175,9 @@ class HumanStream:
         self._lock = threading.Lock()
         self._origin = None
         self._last_seconds = None
+
+        if autostart:
+            self.start()
 
     def start(self):
         self.reader.subscribe(self.ingest_intellipy_sample)
@@ -202,10 +244,8 @@ class HumanStream:
 if __name__ == "__main__":
     import time
 
-    logging.basicConfig(level=logging.INFO, format="%(message)s")
-    fc, spo2, ecg = (HumanStream(1, name) for name in ("FC", "SpO2", "ECG"))
-    for stream in (fc, spo2, ecg):
-        stream.start()
+    logging.basicConfig(level=logging.INFO, format="%(name)s: %(message)s")
+    fc, spo2, ecg = (HumanStream(1, name) for name in ("FC", "SpO2", "ECG"))  # démarrent seuls
     try:
         while True:
             time.sleep(1)

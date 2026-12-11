@@ -29,18 +29,26 @@ const paDatas = reactive({ nom_patient_1: paData1})
 const constDatas = reactive( { nom_patient_1: constData1, nom_patent_2: constData2})*/
 
 const monitoring = ref([])
+const encounter_ids = ref([])
 const patients = ref([])
 let monitored = ref([])
 const loading = ref(true)
 const error = ref('')
+const updating = ref(false)
 
 async function load() {
-  loading.value = true
+  // so that when load is called the first time, it shows that is is loading
+  // but when it is called to update the values it loads without showing the user they are waiting
+  loading.value = !updating.value
   error.value = ''
   try {
+    // getListCurrentMonitoredVitalSigns() renvoie [liste des buffers, liste des encounters id]
     monitoring.value = await getListCurrentMonitoredVitalSigns()
+    encounter_ids.value = monitoring.value[1]
+    monitoring.value = monitoring.value[0]
     console.log("mon1 = ", monitoring.value)
-    patients.value = await getListPatientsForCurrentMonitoredSigns(monitoring.value)
+    console.log("enc = ", encounter_ids.value)
+    patients.value = await getListPatientsForCurrentMonitoredSigns(encounter_ids.value)
     console.log("pat = ", patients.value)
     monitored.value = await monitoringDataFormatting(monitoring.value, patients.value)
     console.log("mon2 = ", monitored.value)
@@ -49,9 +57,11 @@ async function load() {
     error.value = e.message
   } finally {
     loading.value = false
+    updating.value = true
   }
 }
 onMounted(load)
+setInterval(load, 1000)
 
 </script>
 
@@ -87,7 +97,7 @@ onMounted(load)
           <div class="constant-card">
             <div class="constant-item">
               <h1>Spo2</h1>
-              <h2>{{ mon['spo2'].data[mon['spo2'].data.length - 1] }}</h2>
+              <h2>{{ Math.round(mon['spo2'].data[mon['spo2'].data.length - 1]*10)/10 }}</h2>
             </div>
           </div>
 
@@ -95,14 +105,14 @@ onMounted(load)
           <div class="constant-card">
             <div class="constant-item" v-if="mon['pa'].data != []">
               <h1>PA</h1>
-              <h2>{{ mon['pa'].data[mon['pa'].data.length - 1] }}</h2>
+              <h2>{{ Math.round(mon['pa'].data[mon['pa'].data.length - 1]*10)/10 }}</h2>
             </div>
           </div>
 
           <div class="constant-card">
             <div class="constant-item" v-if="mon['etco2'].data != []">
               <h1>ETCo2</h1>
-              <h2>{{ mon['etco2'].data[mon['etco2'].data.length - 1] }}</h2>
+              <h2>{{ Math.round(mon['etco2'].data[mon['etco2'].data.length - 1]*10)/10 }}</h2>
             </div>
           </div>
 

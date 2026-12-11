@@ -15,6 +15,7 @@ from app.utils.vital_signs.monitored_vital_sign import MonitoredVitalSign
 from app.dao.captured_vital_sign import CapturedVitalSignDAO
 from app.models.capturedVitalSign import CapturedVitalSign
 
+
 class VitalSignsManagementService:
     def __init__(self, session: Session):
         self.session = session
@@ -45,6 +46,7 @@ class VitalSignsManagementService:
 
     def create_monitored_vital_sign(self, encounter_id) -> bool:
         m = MonitoredVitalSign(encounter_id)
+        m.run(verbose=True)
         state.monitored_vital_sign_list.append(m)
         return True
 
