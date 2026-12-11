@@ -246,11 +246,12 @@ function leaveCare(patient) {
       <!-- General monitoring -->
       <GlobalMonitoring
         v-if="page.name === 'globalMonitoring'"
-        @patient-monitoring="go('patient-monitoring')"
+        @patient-monitoring="go('patient-monitoring', { patientName: $event })"
       />
 
       <PatientMonitoring
              v-else-if="page.name === 'patient-monitoring'"
+             :patient-name="page.patientName"
            />
 
       <!-- Patients -->
