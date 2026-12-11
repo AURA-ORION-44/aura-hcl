@@ -58,43 +58,61 @@ const chartData = computed(() => ({
 }))
 
 // each y axis is only displayed when its dataset has values
-const chartOptions = computed(() => ({
-  responsive: true,
-  maintainAspectRatio: false,
-  pointRadius: 0,
-  scales: {
-    x: {
-      type: 'time',
-      time: {
-        unit: 'second'
+const chartOptions = computed(() => {
+  const ecgValues = props.ecgData.data ?? []
+  const paValues = props.paData.data ?? []
+  const bothShown = ecgValues.length > 0 && paValues.length > 0
+  // when both lines are on the same graph, pin each axis range so the red ECG
+  // line sits in the lower half and the purple PA line in the upper half;
+  // the ticks still show the real data values
+  const range = (values) => {
+    const min = Math.min(...values)
+    const max = Math.max(...values)
+    return { min, span: max - min || 1 }
+  }
+  const ecg = bothShown ? range(ecgValues) : null
+  const pa = bothShown ? range(paValues) : null
+  return {
+    responsive: true,
+    maintainAspectRatio: false,
+    animation: false,
+    pointRadius: 0,
+    scales: {
+      x: {
+        type: 'time',
+        time: {
+          unit: 'second'
+        },
+        displayFormats: {
+          second:'HH:mm:ss'
+        }
       },
-      displayFormats: {
-        second:'HH:mm:ss'
+      y: {
+        type: 'linear',
+        position: 'left',
+        display: ecgValues.length > 0,
+        ...(ecg ? { min: ecg.min, max: ecg.min + 2 * ecg.span } : {}),
+        ticks: { color: '#c4262e' }
+      },
+      y1: {
+        type: 'linear',
+        position: 'left',
+        display: paValues.length > 0,
+        ...(pa ? { min: pa.min - pa.span, max: pa.max } : {}),
+        grid: { drawOnChartArea: false }, // keep only the first axis gridlines
+        ticks: { color: '#8e44ad' }
       }
     },
-    y: {
-      type: 'linear',
-      position: 'left',
-      display: (props.ecgData.data ?? []).length > 0,
-      ticks: { color: '#c4262e' }
-    },
-    y1: {
-      type: 'linear',
-      position: 'left',
-      display: (props.paData.data ?? []).length > 0,
-      grid: { drawOnChartArea: false }, // keep only the first axis gridlines
-      ticks: { color: '#8e44ad' }
+    plugins: {
+      legend: {
+        display: false,
+      },
+      title: {
+        text: 'Electrocardiogramme',
+      },
     }
-  },
-  plugins: {
-    legend: {
-      display: false,
-    },
-    title: {
-      text: 'Electrocardiogramme',
-    },
   }
-}))
+})
 
 </script>
 

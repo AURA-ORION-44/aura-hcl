@@ -3,7 +3,6 @@ import AppIcon from '../components/AppIcon.vue'
 
 // component logic
 // declare some reactive state here.
-
 import { computed, onMounted, ref, reactive } from 'vue'
 import ECGChart from '@/components/ECGChart.vue'
 import { getListCurrentMonitoredVitalSigns, getListPatientsForCurrentMonitoredSigns } from '../api.js'
@@ -16,18 +15,23 @@ const props = defineProps({
 
 const monitoring = ref([])
 const patient = ref([])
+const encounter_ids = ref([])
 let monitored = ref([])
 const loading = ref(true)
 const error = ref('')
 const monitoringPatient = ref(null)
+const updating = ref(false)
 
 async function load() {
-  loading.value = true
+  loading.value = !updating.value
   error.value = ''
   try {
     monitoring.value = await getListCurrentMonitoredVitalSigns()// ca ca marceh
+    monitoring.value = await getListCurrentMonitoredVitalSigns()
+    encounter_ids.value = monitoring.value[1]
+    monitoring.value = monitoring.value[0]
     console.log("mon1 patient= ", monitoring.value)
-    patient.value = await getListPatientsForCurrentMonitoredSigns(monitoring.value)
+    patient.value = await getListPatientsForCurrentMonitoredSigns(encounter_ids.value)
     console.log("pat = ", patient.value)
     monitored.value = await monitoringDataFormatting(monitoring.value, patient.value)
     console.log("mon2 = ", monitored.value)
@@ -39,9 +43,12 @@ async function load() {
     error.value = e.message
   } finally {
     loading.value = false
+    updating.value = true
   }
 }
 onMounted(load)
+
+setInterval(load, 1000)
 
 // the monitored entry for the selected patient
 // const patientMonitoring = computed(() => monitored.value.find((m) => m.patient === props.patientName) ?? null)
@@ -70,21 +77,21 @@ onMounted(load)
         <div class="constant-card">
           <div class="constant-item">
             <h1>Spo2</h1>
-            <h2>{{ monitoringPatient['spo2'].data[monitoringPatient['spo2'].data.length - 1] }}</h2>
+            <h2>{{ Math.round(monitoringPatient['spo2'].data[monitoringPatient['spo2'].data.length - 1]*10)/10 }}</h2>
           </div>
         </div>
 
         <div class="constant-card" v-if="monitoringPatient['pa'].data != []">
           <div class="constant-item">
             <h1>PA</h1>
-            <h2>{{ monitoringPatient['pa'].data[monitoringPatient['pa'].data.length - 1] }}</h2>
+            <h2>{{ Math.round(monitoringPatient['pa'].data[monitoringPatient['pa'].data.length - 1]*10)/10 }}</h2>
           </div>
         </div>
 
         <div class="constant-card" v-if="monitoringPatient['etco2'].data != []">
           <div class="constant-item">
             <h1>ETCo2</h1>
-            <h2>{{ monitoringPatient['etco2'].data[monitoringPatient['etco2'].data.length - 1] }}</h2>
+            <h2>{{ Math.round(monitoringPatient['etco2'].data[monitoringPatient['etco2'].data.length - 1]*10)/10 }}</h2>
           </div>
         </div>
       </div>
@@ -98,7 +105,7 @@ onMounted(load)
       </div>
 
     </div>
-    
+
     <p v-else>Aucun monitoring trouvé pour ce patient.</p>
   </div>
 
@@ -113,6 +120,7 @@ onMounted(load)
    background: #fff; /* white background */
    padding: 20px 24px; /* space inside the box */
    width: 100%;
+   height: 100%;
    display: flex;
    flex-direction: column;
 }
@@ -120,6 +128,7 @@ onMounted(load)
 
 .chart-wrapper {
   width: 100%;
+  height: 40%;
   }
 
 .constants-row {
