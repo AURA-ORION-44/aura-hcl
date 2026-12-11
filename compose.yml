@@ -37,5 +37,20 @@ services:
       - backend
     restart: unless-stopped
 
+  simulator:
+      build: ./src/backend
+      container_name: aura-intellivue-simulator
+      working_dir: /app
+      command:
+        - python
+        - src/app/utils/vital_signs/intellipy-main/sim/server.py
+      environment:
+        INTELLIVUE_BACKEND_HOST: backend
+        INTELLIVUE_DISCOVERY_PORT: "24005"
+        INTELLIVUE_ADVERTISED_HOST: simulator
+      expose:
+        - "24105/udp"
+      restart: unless-stopped
+
 volumes:
   aura-db-data:

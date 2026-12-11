@@ -173,8 +173,9 @@ def main():
 
             try:
                 data, addr = sock.recvfrom(4096)
-            except socket.timeout:
+            except Exception as e:
                 data = None
+                print(f"Error with reception : {e}")
 
             if data:
                 req = wire.Request(data)

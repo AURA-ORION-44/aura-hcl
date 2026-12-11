@@ -11,14 +11,11 @@ class BufferedVitalSign:
             max_samples = 500 if isUnique else 2500
         self.max_samples = max_samples
         self.values = []
-        self._lock = threading.Lock()
 
     def add_value(self, value, timestamp=None):
-        with self._lock:
-            self.values.append((timestamp or dt.datetime.now(), value))
-            if len(self.values) > self.max_samples:
-                del self.values[:len(self.values) - self.max_samples]
+        self.values.append((timestamp or dt.datetime.now(), value))
+        if len(self.values) > self.max_samples:
+            del self.values[:len(self.values) - self.max_samples]
 
     def get_values(self):
-        with self._lock:
-            return list(self.values)
+        return list(self.values)

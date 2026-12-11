@@ -45,7 +45,7 @@ async function request(path, options = {}) {
   let response
   try {
     response = await fetch(`${API_URL}${path}`, {
-      
+
       ...options,
       headers: { 'Content-Type': 'application/json', ...auth, ...options.headers },
     })
@@ -157,9 +157,11 @@ export function updateAppointment(id, appointment) {
 
 // monitored vital sign for every current encounter
 export async function getListCurrentMonitoredVitalSigns(limit = 200) {
+  console.log("before getting the monitored vital signs")
   const vitalsigns = await request(`/api/vital_signs/monitored_vital_signs?limit=${limit}`)
+  console.log("after request")
   if (vitalsigns.length > 0) {
-    console.log(vitalsigns[0].buffers["ecg"])
+    console.log(vitalsigns[0])
   }
   else {
     console.log("i'm not getting any monitored vital signs")
@@ -167,13 +169,11 @@ export async function getListCurrentMonitoredVitalSigns(limit = 200) {
   return vitalsigns
 }
 
-export async function getListPatientsForCurrentMonitoredSigns(monitored) {
+export async function getListPatientsForCurrentMonitoredSigns(encounter_ids) {
   let patients = []
   let patient
-  for (let i = 0; i < monitored.length; i++) {
-    let mon = monitored[i]
-    let encounter_id = mon.encounter_id
-    patient = await request(`/api/hospitalizations/getPatient?encounter_id=${encounter_id}`)
+  for (let i = 0; i < encounter_ids.length; i++) {
+    patient = await request(`/api/hospitalizations/getPatient?encounter_id=${encounter_ids[i]}`)
     patients.push(patient)
   }
   return patients

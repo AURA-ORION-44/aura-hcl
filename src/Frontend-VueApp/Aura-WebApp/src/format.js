@@ -131,47 +131,47 @@ export async function monitoringDataFormatting(monitoring, patients) {
         ecg: {
           date: [],
           data: [],
-          isUnique: mon.buffers["ecg"].isUnique
+          isUnique: mon["ecg"].isUnique
         },
         spo2: {
           date: [],
           data: [],
-          isUnique: mon.buffers["spo2"].isUnique
+          isUnique: mon["spo2"].isUnique
         },
         pa: {
           date: [],
           data: [],
-          isUnique: mon.buffers["pa"].isUnique
+          isUnique: mon["pa"].isUnique
         },
         etco2: {
           date: [],
           data: [],
-          isUnique: mon.buffers["etco2"].isUnique
+          isUnique: mon["etco2"].isUnique
         }
       }
-      for (let k = 0; k < mon.buffers["ecg"].values.length; k++) {
-        let dv = mon.buffers["ecg"].values[k]
+      for (let k = 0; k < mon["ecg"].values.length; k++) {
+        let dv = mon["ecg"].values[k]
         const date = moment(dv[0])
         bufs["ecg"]["date"].push(date)
         bufs["ecg"]["data"].push(dv[1])
       }
 
-      for (let k = 0; k < mon.buffers["spo2"].values.length; k++) {
-        let dv = mon.buffers["spo2"].values[k]
+      for (let k = 0; k < mon["spo2"].values.length; k++) {
+        let dv = mon["spo2"].values[k]
         const date = moment(dv[0])
         bufs["spo2"]["date"].push(date)
         bufs["spo2"]["data"].push(dv[1])
       }
 
-      for (let k = 0; k < mon.buffers["pa"].values.length; k++) {
-        let dv = mon.buffers["pa"].values[k]
+      for (let k = 0; k < mon["pa"].values.length; k++) {
+        let dv = mon["pa"].values[k]
         const date = moment(dv[0])
         bufs["pa"]["date"].push(date)
         bufs["pa"]["data"].push(dv[1])
       }
 
-      for (let k = 0; k < mon.buffers["etco2"].values.length; k++) {
-        let dv = mon.buffers["etco2"].values[k]
+      for (let k = 0; k < mon["etco2"].values.length; k++) {
+        let dv = mon["etco2"].values[k]
         const date = moment(dv[0])
         bufs["etco2"]["date"].push(date)
         bufs["etco2"]["data"].push(dv[1])

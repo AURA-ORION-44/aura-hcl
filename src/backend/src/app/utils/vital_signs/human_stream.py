@@ -1,8 +1,25 @@
+import sys
+import os
+import importlib
 import logging
 import math
 import threading
 from collections import deque
 from datetime import datetime, timedelta
+from pathlib import Path
+
+
+#if not __package__:
+    # Make CLI runnable from source tree with
+    #    python src/package
+    #package_source_path = os.path.dirname(os.path.dirname("../intellipy-main/intellipy-main/src/"))
+package_source_path = (
+    Path(__file__).resolve().parent
+    / "intellipy-main"
+    / "intellipy-main"
+    / "src"
+)
+sys.path.insert(0, str(package_source_path))
 
 logger = logging.getLogger(__name__)
 
@@ -92,9 +109,13 @@ class MonitorReader:
         if self.client_factory:
             return self.client_factory(self.port, self.timeout)
         from intellipy.client import IntellivueClient
+        # didn't work
+        #intelli = importlib.import_module("app.utils.vital_signs.intellipy-main.intellipy-main.src.intellipy.client")
 
         if self.port is None:
+            print("-------------------------running IntellivueClient('udp') ---------------------")
             return IntellivueClient("udp")
+        print("-------------------------running IntellivueClient('udp', portNumber=self.port, timeout=self.timeout) ---------------------")
         return IntellivueClient("udp", portNumber=self.port, timeout=self.timeout)
 
     def _run(self):

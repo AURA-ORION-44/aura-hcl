@@ -82,6 +82,7 @@ class MonitoredVitalSign:
         return values[-new_count:] if new_count > 0 else []
 
     def _update_buffers(self, verbose=False):
+        print("--------------------buffers updates-------------------")
         while not self._stop.wait(0.2):
             for stream in self.human_streams_list:
                 name = stream.vital_sign

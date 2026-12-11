@@ -44,16 +44,20 @@ def get_all_buffers():
 @router.get("/monitored_vital_signs")
 def get_all_monitoredvitalsigns(hospitalizationService: HospitalizationManagementServiceDep, monitoringService: VitalSignsManagementServiceDep, limit:int):
     monitored_vital_sign_list = []
+    encounter_ids = []
     # get the list of current hospitalization to be able to get the encounter ids
     currentHospitalizations = hospitalizationService.get_list_current_hospitalizations(limit)
     # get the monitored_vital_signs for each encounters
     for hospitalization in currentHospitalizations:
-        m = monitoringService.get_monitored_vital_sign(hospitalization.encounter_id)
+        encounter_id = hospitalization.encounter_id
+        m = monitoringService.get_monitored_vital_sign(encounter_id)
         if m == None:
-            monitoringService.create_monitored_vital_sign(hospitalization.encounter_id)
-            m = monitoringService.get_monitored_vital_sign(hospitalization.encounter_id)
-        monitored_vital_sign_list.append(m)
-    return monitored_vital_sign_list
+            monitoringService.create_monitored_vital_sign(encounter_id)
+            m = monitoringService.get_monitored_vital_sign(encounter_id)
+        monitored_vital_sign_list.append(m.buffers)
+        encounter_ids.append(encounter_id)
+    print("------------------------", monitored_vital_sign_list[0]['ecg'].values, '-------------------------')
+    return [monitored_vital_sign_list, encounter_ids]
 
 
 #permet de rajouter un paramètre (lien?param=...)
